@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eman | Holographic Scanner 💜</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#ff63c3;--purple:#a76bff;--cyan:#69eaff;--white:#f9eaff}
+body{background:#080613;color:var(--white);font-family:Poppins,sans-serif;min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse at 15% 10%,#57216b70,transparent 40%),radial-gradient(ellipse at 90% 80%,#152c6970,transparent 45%)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#d78aff 1px,transparent 1px);background-size:73px 73px,119px 119px;background-position:0 0,30px 40px}
+.page{max-width:520px;margin:auto;padding:28px 15px 55px;position:relative}
+header{text-align:center;margin-bottom:22px}
+.overline{font:10px Orbitron;letter-spacing:4px;color:var(--cyan)}
+h1{font:600 clamp(34px,9vw,48px) Orbitron;margin:12px 0 8px;background:linear-gradient(90deg,#fff,#ff72d0,#9a8aff,#69eaff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 15px #d64cff55)}
+.sub{font-size:10px;letter-spacing:2px;color:#bda8d6}
+.card{border:1px solid #bb7aff55;border-radius:25px;padding:14px;background:linear-gradient(145deg,#211333df,#0e1024ed);box-shadow:0 0 35px #8c3bff18,inset 0 0 25px #c76dff0a}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 13px}
+.top span{font:10px Orbitron;letter-spacing:2px;color:var(--cyan)}
+#status{color:#c6a2ef;font-size:9px}
+.camera{width:100%;aspect-ratio:4/5;position:relative;overflow:hidden;border-radius:19px;background:radial-gradient(ellipse,#38204f,#0b0b1b 75%);border:1px solid #a76bff55;isolation:isolate}
+#video{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}
+.placeholder .orb{font-size:65px;color:var(--pink);text-shadow:0 0 30px var(--pink);animation:float 3s ease-in-out infinite}
+.placeholder h2{font:24px "Cormorant Garamond";margin:12px 0 5px}
+.placeholder p{font-size:10px;color:#c7b3dc;line-height:1.9}
+@keyframes float{50%{transform:translateY(-9px) scale(1.05)}}
+.ring{position:absolute;inset:8%;border:1px solid #dc82ff88;border-radius:50%;pointer-events:none;box-shadow:0 0 20px #b44cff30,inset 0 0 20px #b44cff20}
+.ring:before,.ring:after{content:"";position:absolute;inset:9%;border:1px dashed #6ceaff88;border-radius:50%;animation:spin 15s linear infinite}
+.ring:after{inset:18%;border-color:#ff69c888;animation-direction:reverse;animation-duration:11s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.corner{position:absolute;width:26px;height:26px;border-color:var(--cyan);border-style:solid;filter:drop-shadow(0 0 5px var(--cyan))}
+.tl{top:7%;left:7%;border-width:2px 0 0 2px}.tr{top:7%;right:7%;border-width:2px 2px 0 0}.bl{bottom:7%;left:7%;border-width:0 0 2px 2px}.br{bottom:7%;right:7%;border-width:0 2px 2px 0}
+.laser{position:absolute;left:8%;right:8%;height:2px;top:10%;opacity:0;background:linear-gradient(90deg,transparent,var(--cyan),white,var(--pink),transparent);box-shadow:0 0 17px 4px #66eaff88}
+.camera.scanning .laser{opacity:1;animation:laser 2.6s ease-in-out infinite alternate}
+@keyframes laser{to{top:90%}}
+.mark{position:absolute;left:50%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;opacity:0;box-shadow:0 0 20px var(--pink),inset 0 0 15px var(--pink);pointer-events:none}
+.mark.active{opacity:1;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 35px var(--cyan),inset 0 0 22px var(--pink)}}
+#eyes{top:35%;width:55%;height:13%}#nose{top:50%;width:25%;height:18%}#lips{top:65%;width:36%;height:10%}#hair{top:16%;width:65%;height:20%}#face{top:50%;width:75%;height:84%}
+.scanText{position:absolute;bottom:8%;left:0;right:0;text-align:center;font:9px Orbitron;letter-spacing:3px;text-shadow:0 0 10px black}
+.zoomArea{margin-top:14px;padding:13px;border:1px solid #a76bff40;border-radius:15px;background:#ffffff08}
+.zoomHead{display:flex;justify-content:space-between;font-size:10px;color:#c9b8e2;margin-bottom:10px}
+.zoomButtons{display:flex;gap:7px}.zoomButtons button{flex:1}
+button{font-family:Poppins;cursor:pointer;border:0;border-radius:12px;padding:12px 10px;font-size:10px;font-weight:600;transition:.2s}
+button:active{transform:scale(.97)}
+.zoomBtn,.secondary{background:#ffffff10;color:#e8d8fa;border:1px solid #a76bff55}
+.zoomBtn.active{background:linear-gradient(100deg,#8b42d9,#e34eae);border-color:transparent;color:white;box-shadow:0 0 15px #c04fff66}
+.info{text-align:center;padding:20px 5px 5px}
+.tag{font:9px Orbitron;letter-spacing:3px;color:var(--cyan)}
+.title{font:600 34px "Cormorant Garamond";color:#ffe3fa;margin:7px 0}
+.instruction{font-size:11px;line-height:1.9;color:#cbb9df;min-height:48px}
+.progress{height:4px;background:#ffffff16;border-radius:9px;margin:15px 0 8px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));transition:.5s}
+.progressText{display:flex;justify-content:space-between;font-size:9px;color:#bda9d1}
+.mainBtn{width:100%;margin-top:14px;background:linear-gradient(100deg,#8744d7,#e34fae,#5d9fff);color:white;box-shadow:0 0 20px #c04fff35}
+.actions{display:flex;gap:9px}.actions button{flex:1}
+.compliment{margin-top:17px;padding:17px 15px;border:1px solid #c879ff44;border-radius:17px;background:linear-gradient(140deg,#9e50d51b,#ec55b31b);text-align:center}
+.compliment small{font:9px Orbitron;letter-spacing:2px;color:var(--cyan)}
+.complimentText{font:500 19px "Cormorant Garamond";line-height:1.55;color:#f9e4fa;margin-top:10px;white-space:pre-line}
+.capture{display:none;margin-top:17px;padding:15px;border:1px solid #bb72ff55;border-radius:17px;background:#ffffff08;text-align:center}
+.capture h3{font:25px "Cormorant Garamond"}.capture p{font-size:10px;color:#c6b2d9;line-height:1.8;margin-top:5px}
+#preview{display:none;width:100%;max-height:270px;object-fit:contain;margin:13px 0;border-radius:12px;background:#080613}
+.consent{display:flex;gap:9px;text-align:left;font-size:10px;color:#d9c7e8;line-height:1.7;margin:12px 0}
+.consent input{margin-top:4px;accent-color:#d65cff}
+.captureActions{display:flex;gap:8px}.captureActions button{flex:1}
+.message{font-size:10px;color:var(--cyan);margin-top:10px;min-height:18px}
+.final{display:none;text-align:center;margin-top:17px;padding:20px;border-radius:17px;background:#b34cff18;border:1px solid #bd74ff66}
+.final h2{font:30px "Cormorant Garamond";margin:8px}.final p{font-size:11px;color:#d9c5e8;line-height:1.9}
+footer{text-align:center;color:#8f7ba9;font-size:9px;line-height:1.9;margin-top:22px}
+.blackout{display:none;position:fixed;inset:0;z-index:99;background:#03020a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
+.blackout .emoji{font-size:55px;animation:float 1s infinite}
+.blackout h2{font:600 clamp(32px,9vw,48px) "Cormorant Garamond";color:#ffb9ed;text-shadow:0 0 25px #c64cff;line-height:1.2;margin-top:17px}
+.blackout p{font-size:12px;color:#cbb4e4;line-height:1.9;margin-top:15px}
+.blackout button{margin-top:28px}
+body.shake{animation:shake .08s infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(4px,-2px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,4px)}100%{transform:translate(-2px,-3px)}}
+.flash{position:fixed;inset:0;background:white;z-index:98;pointer-events:none;animation:flash .65s ease-out forwards}
+@keyframes flash{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
+@media(max-width:370px){.page{padding:20px 10px}.card{padding:10px}.title{font-size:29px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+ <div class="overline">✦ PROJECT EMAN ✦</div>
+ <h1>EMAN SCANNER</h1>
+ <div class="sub">A LITTLE UNIVERSE MADE FOR YOU</div>
+</header>
+<section class="card">
+ <div class="top"><span>◈ HOLOGRAPHIC SCAN</span><span id="status">SYSTEM STANDBY</span></div>
+ <div class="camera" id="camera">
+  <video id="video" autoplay muted playsinline></video>
+  <div class="placeholder" id="placeholder">
+   <div class="orb">✧</div>
+   <h2>Your Universe Awaits</h2>
+   <p>Eman, ready for your magical scan?<br>Start the camera whenever you're ready.</p>
+  </div>
+  <div class="ring"></div>
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <div class="laser"></div>
+  <div class="mark" id="eyes"></div><div class="mark" id="nose"></div><div class="mark" id="lips"></div><div class="mark" id="hair"></div><div class="mark" id="face"></div>
+  <div class="scanText" id="scanText">AWAITING CAMERA CONNECTION</div>
+ </div>
+ <div class="zoomArea">
+  <div class="zoomHead"><span>CAMERA ZOOM</span><span id="zoomLabel">1.0x</span></div>
+  <div class="zoomButtons">
+   <button class="zoomBtn active" data-zoom="1" onclick="setZoom(1,this)">1x</button>
+   <button class="zoomBtn" data-zoom="1.5" onclick="setZoom(1.5,this)">1.5x</button>
+   <button class="zoomBtn" data-zoom="2" onclick="setZoom(2,this)">2x</button>
+  </div>
+ </div>
+ <div class="info">
+  <div class="tag" id="tag">WELCOME</div>
+  <div class="title" id="title">The Magic Begins</div>
+  <div class="instruction" id="instruction">Eman, tayyar ho? Aaj scanner aapki har special detail ko discover karega. 💜</div>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+  <div class="progressText"><span id="progressLabel">Waiting to start</span><span id="percent">0%</span></div>
+ </div>
+ <div class="actions">
+  <button class="mainBtn" id="start" onclick="startCamera()">✦ START SCANNER</button>
+  <button class="secondary" id="stop" onclick="stopScanner()" style="display:none">STOP</button>
+ </div>
+ <div class="compliment">
+  <small>✧ A SPECIAL MESSAGE FOR YOU ✧</small>
+  <div class="complimentText" id="compliment">Aapki uniqueness ko discover karne ka waqt aa gaya hai. 💗</div>
+ </div>
+ <div class="capture" id="capture">
+  <h3 id="captureTitle">Photo Captured ✨</h3>
+  <p>Photo ka preview check karein. Agar aap isay bhejna chahein toh confirmation dein.</p>
+  <img id="preview" alt="Captured photo preview">
+  <label class="consent">
+   <input type="checkbox" id="consent">
+   <span>Main is photo ko website owner ke Basin form par bhejne ki ijazat deti hoon. Maine preview check kar liya hai.</span>
+  </label>
+  <div class="captureActions">
+   <button class="secondary" onclick="retake()">RETAKE</button>
+   <button class="mainBtn" id="send" onclick="sendPhoto()" disabled>SEND PHOTO 💜</button>
+  </div>
+  <div class="message" id="message"></div>
+ </div>
+ <div class="final" id="final">
+  <div style="font-size:35px">💜 ✨ 🥹</div>
+  <h2>All Scans Complete!</h2>
+  <p>Har detail apni jagah khaas hai. Aapki uniqueness kisi score ki mohtaaj nahi.<br><br><b>RESULT: ONE OF A KIND ♾️</b></p>
+ </div>
+</section>
+<footer>
+Camera permission is required. Photos are uploaded only after preview and confirmation.<br>
+This is a fun visual scanner, not an AI facial-recognition system.
+</footer>
+</main>
+<div class="blackout" id="blackout">
+ <div class="emoji">😭💜✨</div>
+ <h2>EMAN CUTENESS OVERLOAD HO GAI HAI!</h2>
+ <p>SCANNER SYSTEM FAILED!<br>IT COULDN'T HANDLE THIS MUCH CUTENESS! 💗</p>
+ <button class="mainBtn" onclick="location.reload()">EXPERIENCE AGAIN ↻</button>
+</div>
+
+<script>
+const BASIN_URL="https://usebasin.com/f/3b5ef5b823d2";
+const stages=[
+{id:"eyes",tag:"01 / EYES SCAN",title:"Those Beautiful Eyes 👁️",instruction:"Eman, phone ko aaram se apni aankhon ki taraf rakhein. Dono aankhein frame mein le aayein aur jab ready hon toh CAPTURE dabayein. 💜",mark:"eyes",caption:"EYES SCANNING",crop:[.10,.20,.80,.32],compliment:`Eman, pata hai aapki aankhon mein aisi kya baat hai jo unhein itna khaas banati hai? 🥹❤️ Kuch khoobsuratiyan aisi hoti hain jinhein sirf dekha ja sakta hai, lafzon mein poori tarah bayan nahi kiya ja sakta. Aapki aankhein bhi unhi khoobsurat cheezon mein se ek hain.
+
+Unka rang, unki gehraai, unka andaaz aur unka har chhota sa expression apni ek alag hi pehchaan rakhta hai. Kabhi kabhi lagta hai jaise aapki aankhon mein ek poori duniya basi hui hai, jahan har nazar ke saath ek naya ehsaas jud jata hai. ✨
+
+Mujhe lagta hai ke aankhon ki asli khoobsurati sirf is baat mein nahi hoti ke woh dekhne mein kitni pyari hain, balkay is baat mein bhi hoti hai ke woh kisi ke chehre ko kitna mukammal banati hain. Aapki aankhein aapki muskurahat aur aapke chehre ke saath mil kar ek aisa combination banati hain jiski tareef ke liye naye alfaaz dhoondhne parte hain. ❤️
+
+Agar khoobsurati ko kisi ek jagah qaid karna mumkin hota, toh shayad aapki aankhon mein uska ek chhota sa hissa zaroor mil jata.
+
+BEAUTY LEVEL: UNMEASURABLE ♾️👁️💗
+
+Eman, aapki aankhon ki tareef ek baar karke khatam nahi ki ja sakti. Har baar dekhne par koi na koi nayi baat nazar aa hi jati hai. 🥹🌸❤️`},
+{id:"nose",tag:"02 / NOSE SCAN",title:"Your Cute Little Nose 👃",instruction:"Ab Eman apni nose ko camera ke frame ke center mein rakhein. Phone ko comfortable position mein rakhein aur CAPTURE dabayein. 🌸",mark:"nose",caption:"NOSE SCANNING",crop:[.25,.35,.50,.35],compliment:`Eman, ab baari hai aapki nose ki! 🥹❤️ Shayad kisi ne kabhi itni detail mein aapki nose ki tareef na ki ho, lekin aaj yeh scanner is chhoti si detail ko bhi uska poora waqt dene wala hai. Chehre ki khoobsurati sirf kisi ek feature se nahi hoti, balkay har chhoti bari detail mil kar ek khoobsurat tasveer banati hai.
+
+Aapki nose bhi aapke chehre ki unhi khaas details mein se ek hai jo aapke features ko apni alag pehchaan deti hai. Iska shape, iska natural look aur aapke chehre ke saath iska combination aapki appearance ko ek unique touch deta hai.
+
+Kabhi kabhi sab se pyari cheezein woh hoti hain jin par hum khud zyada tawajjo nahi dete. Lekin jab unhein gaur se dekha jaye toh pata chalta hai ke har chhoti detail ki apni ek khoobsurati hoti hai. Aur aapki nose bhi unhi details mein se ek hai.
+
+NOSE SCAN RESULT: PERFECTLY UNIQUE! 👃💗
+
+Eman, aapke chehre ki har chhoti detail apni jagah khaas hai. 🥹❤️✨`},
+{id:"lips",tag:"03 / SMILE SCAN",title:"That Lovely Smile 💋",instruction:"Ab Eman apni smile camera ke saamne laayein. Relax rahein, camera ki taraf dekhein aur CAPTURE dabayein. 💗",mark:"lips",caption:"SMILE SCANNING",crop:[.17,.52,.66,.28],compliment:`Eman, ab scanner pohanch gaya hai aapki smile aur lips tak! 🥹💗 Kuch muskurahatein aisi hoti hain jo bina kisi wajah ke bhi chehre par khushi le aati hain. Aapki smile bhi unhi khoobsurat cheezon mein se ek hai.
+
+Aapke lips aur aapki smile mil kar aapke chehre ko ek alag hi expression dete hain. Jab aap muskurati hain toh aapke chehre ki poori appearance mein ek pyari si warmth aa jati hai. Har smile ka apna ek andaaz hota hai.
+
+Kabhi halki si muskurahat, kabhi khul kar hansna aur kabhi bina kisi wajah ke smile kar dena... har expression apni jagah khoobsurat hota hai. Shayad isi liye muskurahat ko duniya ki sab se pyari cheezon mein se ek kaha jata hai.
+
+Agar scanner ko aapki smile ko kisi scale par rate karna hota toh shayad usay scale hi dobara banana parta, kyun ke kuch cheezein numbers mein measure nahi hoti.
+
+SMILE RESULT: TOO BEAUTIFUL TO CALCULATE! 💋♾️
+
+Eman, aapki smile hamesha aisi hi pyari rahe. Aapki khushi aur muskurahat dono bohat qeemti hain. 🥹❤️✨`},
+{id:"hair",tag:"04 / HAIR SCAN",title:"Beautiful Hair ✨",instruction:"Ab Eman apne hair camera ke frame mein laayein. Phone ko adjust karein taake hair clearly nazar aaye, phir CAPTURE dabayein. 💇‍♀️",mark:"hair",caption:"HAIR SCANNING",crop:[.10,.02,.80,.30],compliment:`Eman, ab baari hai aapke beautiful hair ki! 🥹❤️ Aapke baalon ki apni ek alag hi khoobsurati hai. Unka style, unka natural look aur jis tarah woh aapke chehre ko frame karte hain, yeh sab mil kar aapki appearance ko ek unique touch dete hain.
+
+Kabhi kabhi kisi ki personality ka ek hissa uske apne style mein bhi nazar aata hai. Koi apne hair ko simple rakhta hai, koi unhein different styles mein set karta hai aur koi apne natural look mein hi sab se zyada comfortable hota hai. Har andaaz ki apni khoobsurati hoti hai.
+
+Aapke hair bhi aapke overall look ka ek important hissa hain. Har chhoti detail, har strand aur har style aapki apni pehchaan ka hissa hai. Khoobsurati ka maza bhi isi mein hai ke har insaan ka apna ek alag andaaz hota hai.
+
+HAIR SCAN RESULT: SIGNATURE BEAUTY DETECTED! ✨💗
+
+Eman, aapka apna natural style hi aapki sab se khaas baat hai. Hamesha apne andaaz mein rehna, kyun ke uniqueness copy nahi ki ja sakti. 🥹🌸❤️`},
+{id:"face",tag:"05 / FINAL FACE SCAN",title:"The Full Face Scan 🥹",instruction:"Eman, ab apna poora face camera ke frame mein rakhein. Camera ki taraf dekhein aur final scan ke liye ready ho jayein! 💗",mark:"face",caption:"FULL FACE SCANNING",crop:[.05,.03,.90,.94],compliment:`Eman, aakhirkaar scanner apne final stage par pohanch gaya hai! 🥹❤️ Ab tak humne aapki aankhon, nose, smile aur hair ko alag alag scan kiya, lekin ab baari hai un sab khoobsurat details ko ek saath dekhne ki.
+
+Kisi chehre ki khoobsurati sirf uski aankhon, smile ya kisi ek feature mein nahi hoti. Asal khoobsurati tab nazar aati hai jab har chhoti bari detail mil kar ek mukammal tasveer banati hai. Aapka chehra bhi aisi hi bohat si unique details ka combination hai.
+
+Aapki aankhon ka apna andaaz, aapki smile ki apni pehchaan, aapke features ki apni khoobsurati aur aapke hair ka apna style... in sab ko alag alag describe karna asaan hai, lekin jab yeh sab ek saath nazar aate hain toh unki tareef ke liye alfaaz dhoondhna mushkil ho jata hai.
+
+Aur ek baat yaad rakhna, Eman: kisi machine ka result aapki khoobsurati ya aapki value decide nahi kar sakta. Yeh scanner toh bas ek chhota sa fun experience hai, lekin aapki apni pehchaan kisi score ki mohtaaj nahi.
+
+FINAL SCAN RESULT: ONE OF A KIND! ♾️💗
+
+WARNING: BEAUTY PARAMETERS EXCEEDED!
+
+SCANNER SYSTEM: UNABLE TO PROCESS THIS MUCH CUTENESS! 😭✨
+
+Eman, aapki har detail apni jagah khaas hai.
+
+NEVER STOP BEING YOU! 🥹❤️🌷`}
+];
+
+const $=id=>document.getElementById(id);
+let stream=null,index=0,zoom=1,blob=null,photoURL=null,sending=false,active=false;
+function progress(n,label){$("fill").style.width=n+"%";$("percent").textContent=n+"%";$("progressLabel").textContent=label}
+function setZoom(value,button){
+ zoom=value;$("zoomLabel").textContent=value.toFixed(1)+"x";
+ $("video").style.transform=`scaleX(-1) scale(${value})`;
+ document.querySelectorAll(".zoomBtn").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){alert("Camera ke liye HTTPS website use karein.");return}
+ $("start").disabled=true;$("start").textContent="CONNECTING...";
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:1600}}});
+  $("video").srcObject=stream;$("video").style.display="block";$("placeholder").style.display="none";
+  await $("video").play();active=true;$("camera").classList.add("scanning");
+  $("start").style.display="none";$("stop").style.display="block";$("status").textContent="CAMERA ONLINE";
+  setZoom(1,document.querySelector('[data-zoom="1"]'));index=0;showStage();
+ }catch(e){
+  $("start").disabled=false;$("start").textContent="✦ START SCANNER";
+  alert("Camera open nahi hua. Browser permission allow karein aur HTTPS par website kholein.");
+ }
+}
+function stopCamera(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;$("video").srcObject=null;$("video").style.display="none";$("placeholder").style.display="flex";
+}
+function showStage(){
+ const s=stages[index];
+ document.querySelectorAll(".mark").forEach(m=>m.classList.remove("active"));
+ $(s.mark).classList.add("active");
+ $("tag").textContent=s.tag;$("title").textContent=s.title;$("instruction").textContent=s.instruction;
+ $("compliment").textContent=s.compliment;$("scanText").textContent=s.caption;
+ progress(index*20,`STAGE ${index+1} OF 5`);
+ $("capture").style.display="none";$("final").style.display="none";
+ let old=$("captureButton");if(old)old.remove();
+ let b=document.createElement("button");b.id="captureButton";b.className="mainBtn";b.textContent="◈ CAPTURE PHOTO";b.onclick=capturePhoto;$("stop").before(b);
+}
+function capturePhoto(){
+ const v=$("video"),s=stages[index];if(!v.videoWidth)return;
+ const [x,y,w,h]=s.crop,z=zoom;
+ const zx=(x-.5)/z+.5,zy=(y-.5)/z+.5,zw=w/z,zh=h/z;
+ const sx=Math.max(0,zx*v.videoWidth),sy=Math.max(0,zy*v.videoHeight);
+ const sw=Math.min(v.videoWidth-sx,zw*v.videoWidth),sh=Math.min(v.videoHeight-sy,zh*v.videoHeight);
+ if(sw<=0||sh<=0){alert("Zoom reset karke dobara try karein.");return}
+ const c=document.createElement("canvas");c.width=900;c.height=Math.round(900*sh/sw);
+ const ctx=c.getContext("2d");ctx.translate(c.width,0);ctx.scale(-1,1);
+ ctx.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+ c.toBlob(b=>{
+  if(!b)return;blob=b;if(photoURL)URL.revokeObjectURL(photoURL);
+  photoURL=URL.createObjectURL(b);$("preview").src=photoURL;$("preview").style.display="block";
+  $("captureTitle").textContent=s.title+" — Preview";$("capture").style.display="block";
+  $("consent").checked=false;$("send").disabled=true;$("send").textContent="SEND PHOTO 💜";
+  $("message").textContent="Photo preview ready. Upload ke liye consent zaroori hai.";
+  $("captureButton").style.display="none";$("capture").scrollIntoView({behavior:"smooth",block:"nearest"});
+ },"image/jpeg",.9);
+}
+$("consent").addEventListener("change",()=>{$("send").disabled=!$("consent").checked||!blob||sending});
+function retake(){
+ blob=null;$("consent").checked=false;$("capture").style.display="none";
+ if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;$("captureButton").style.display="block";
+}
+async function sendPhoto(){
+ if(!blob||!$("consent").checked||sending)return;
+ sending=true;$("send").disabled=true;$("send").textContent="SENDING...";
+ const s=stages[index],fd=new FormData();
+ fd.append("person","Eman");fd.append("stage",s.tag);fd.append("compliment",s.compliment);
+ fd.append("consent","Visitor confirmed photo upload after preview");
+ fd.append("photo",blob,"eman-"+s.id+".jpg");
+ $("message").textContent="Sending photo and compliment...";
+ try{
+  const r=await fetch(BASIN_URL,{method:"POST",body:fd,headers:{Accept:"application/json"}});
+  if(!r.ok)throw new Error("Basin response "+r.status);
+  $("message").textContent="Photo and compliment sent successfully! 💜";
+  $("send").textContent="SENT ✓";sending=false;
+  setTimeout(()=>{
+   if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;blob=null;
+   $("capture").style.display="none";index++;
+   if(index<stages.length)showStage();else finishScan();
+  },1100);
+ }catch(e){
+  sending=false;$("send").disabled=false;$("send").textContent="TRY AGAIN";
+  $("message").textContent="Upload failed. Internet aur Basin endpoint check karein.";
+ }
+}
+function finishScan(){
+ active=false;stopCamera();$("camera").classList.remove("scanning");
+ document.querySelectorAll(".mark").forEach(m=>m.classList.remove("active"));
+ progress(100,"ALL STAGES COMPLETED");$("scanText").textContent="FINAL SCAN COMPLETE";$("status").textContent="COMPLETED";
+ $("final").style.display="block";$("final").scrollIntoView({behavior:"smooth"});
+ setTimeout(finalBlast,3500);
+}
+function finalBlast(){
+ if(navigator.vibrate)navigator.vibrate([100,100,200,100,350,100,500]);
+ const flash=document.createElement("div");flash.className="flash";document.body.appendChild(flash);
+ document.body.classList.add("shake");
+ setTimeout(()=>{
+  document.body.classList.remove("shake");$("blackout").style.display="flex";flash.remove();
+ },1800);
+}
+function stopScanner(){
+ active=false;stopCamera();$("camera").classList.remove("scanning");
+ document.querySelectorAll(".mark").forEach(m=>m.classList.remove("active"));
+ $("capture").style.display="none";if($("captureButton"))$("captureButton").remove();
+ $("stop").style.display="none";$("start").style.display="block";$("start").disabled=false;
+ $("start").textContent="↻ RESTART SCANNER";$("status").textContent="STOPPED";
+ $("tag").textContent="SCAN PAUSED";$("title").textContent="Scanner Paused";
+ $("instruction").textContent="Jab ready hon, scanner dobara start kar sakti hain. 💜";
+}
+window.addEventListener("beforeunload",()=>{
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(photoURL)URL.revokeObjectURL(photoURL);
+});
+</script>
+</body>
+</html>
